@@ -1,0 +1,11 @@
+# Example 3: Non-Meeting Email
+#
+# This example demonstrates the agent correctly identifying and skipping
+# a non-meeting email.
+#
+# Expected files:
+# - email_screenshot.png: Screenshot of the original email
+# - console_log.txt: Console output showing skip decision
+# - description.md: Detailed description of the example
+#
+# Note: No draft or calendar screenshots since no meeting was detected.

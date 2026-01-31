@@ -1,0 +1,1013 @@
+{
+  "project_name": "Email-to-Calendar Meeting Scheduler Agent",
+  "project_code": "L34-mission2",
+  "version": "1.0",
+  "created_date": "2026-01-31",
+  "total_estimated_hours": 24,
+  "total_tasks": 47,
+  "phases_count": 10,
+  
+  "overview": {
+    "description": "An autonomous Python agent that monitors Gmail for meeting requests, extracts details using Claude AI, creates Google Calendar events, and drafts professional replies.",
+    "primary_technologies": ["Python 3.10+", "Gmail API", "Google Calendar API", "Claude API", "OAuth 2.0"],
+    "architecture_pattern": "Polling-based autonomous agent with modular pipeline"
+  },
+
+  "phases": [
+    {
+      "phase_number": 1,
+      "phase_name": "Project Setup & Directory Structure",
+      "phase_description": "Create the foundational project structure, virtual environment, and configuration files",
+      "estimated_hours": 2,
+      "tasks": [
+        {
+          "id": "1.1",
+          "name": "Create root directory structure",
+          "priority": "critical",
+          "estimated_hours": 0.25,
+          "dependencies": [],
+          "files_to_create": [
+            "README.md",
+            "main.py",
+            "requirements.txt",
+            ".gitignore"
+          ],
+          "acceptance_criteria": [
+            "All root files exist",
+            "Files contain placeholder content",
+            "Project can be opened in VSCode"
+          ]
+        },
+        {
+          "id": "1.2",
+          "name": "Create src/ package structure",
+          "priority": "critical",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.1"],
+          "files_to_create": [
+            "src/__init__.py",
+            "src/gmail_client.py",
+            "src/calendar_client.py",
+            "src/claude_client.py",
+            "src/email_processor.py",
+            "src/meeting_extractor.py",
+            "src/draft_generator.py"
+          ],
+          "acceptance_criteria": [
+            "All src/ files exist with docstring headers",
+            "__init__.py properly exports modules",
+            "Import statements work from main.py"
+          ]
+        },
+        {
+          "id": "1.3",
+          "name": "Create src/utils/ package structure",
+          "priority": "critical",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.2"],
+          "files_to_create": [
+            "src/utils/__init__.py",
+            "src/utils/config.py",
+            "src/utils/logger.py",
+            "src/utils/validators.py"
+          ],
+          "acceptance_criteria": [
+            "Utils package is importable",
+            "All utility files have placeholder functions",
+            "__init__.py exports key utilities"
+          ]
+        },
+        {
+          "id": "1.4",
+          "name": "Create documentation directory",
+          "priority": "high",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.1"],
+          "files_to_create": [
+            "docs/PRD.md",
+            "docs/tasks.json"
+          ],
+          "acceptance_criteria": [
+            "PRD.md contains approved content",
+            "tasks.json contains this task breakdown"
+          ]
+        },
+        {
+          "id": "1.5",
+          "name": "Create secrets and config directories",
+          "priority": "critical",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.1"],
+          "files_to_create": [
+            "secrets/.gitkeep",
+            "secrets.example/credentials.example.json",
+            "secrets.example/.env.example",
+            "config/parameters.json"
+          ],
+          "acceptance_criteria": [
+            "secrets/ folder exists and is empty (except .gitkeep)",
+            "Example files show required structure",
+            "parameters.json has default values"
+          ]
+        },
+        {
+          "id": "1.6",
+          "name": "Create results and logs directories",
+          "priority": "high",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.1"],
+          "files_to_create": [
+            "results/examples/.gitkeep",
+            "results/screenshots/.gitkeep",
+            "logs/.gitkeep",
+            "logs/config/log_config.json",
+            "venv/.gitkeep"
+          ],
+          "acceptance_criteria": [
+            "All directories exist with .gitkeep files",
+            "log_config.json has ring buffer settings",
+            "venv/.gitkeep has setup instructions"
+          ]
+        },
+        {
+          "id": "1.7",
+          "name": "Set up UV virtual environment",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["1.1"],
+          "files_to_create": [],
+          "commands_to_run": [
+            "uv venv",
+            "source .venv/bin/activate",
+            "uv pip install -r requirements.txt"
+          ],
+          "acceptance_criteria": [
+            ".venv/ directory created",
+            "All dependencies install without errors",
+            "python --version shows 3.10+"
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_number": 2,
+      "phase_name": "Configuration & Parameters System",
+      "phase_description": "Implement configuration loading, parameter management, and environment variable handling",
+      "estimated_hours": 1.5,
+      "tasks": [
+        {
+          "id": "2.1",
+          "name": "Implement parameters.json with defaults",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["1.5"],
+          "files_to_modify": ["config/parameters.json"],
+          "acceptance_criteria": [
+            "polling_interval_seconds = 30",
+            "max_emails_per_cycle = 10",
+            "ai_confidence_threshold = 0.70",
+            "All parameters documented with comments"
+          ],
+          "parameters_schema": {
+            "polling_interval_seconds": "integer, default 30",
+            "max_emails_per_cycle": "integer, default 10",
+            "ai_confidence_threshold": "float 0-1, default 0.70",
+            "timezone": "string, default UTC",
+            "draft_auto_send": "boolean, MUST be false",
+            "logging_level": "string, default INFO",
+            "max_retries_per_email": "integer, default 3"
+          }
+        },
+        {
+          "id": "2.2",
+          "name": "Implement config.py loader",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["2.1", "1.3"],
+          "files_to_modify": ["src/utils/config.py"],
+          "acceptance_criteria": [
+            "load_parameters() function works",
+            "get_secret() function loads from secrets/",
+            "Missing config raises informative errors",
+            "Type hints on all functions",
+            "File under 60 lines"
+          ],
+          "functions_to_implement": [
+            "load_parameters() -> dict",
+            "get_secret(secret_name: str) -> str",
+            "get_credentials_path() -> Path",
+            "get_token_path() -> Path"
+          ]
+        },
+        {
+          "id": "2.3",
+          "name": "Create .env.example template",
+          "priority": "high",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.5"],
+          "files_to_modify": ["secrets.example/.env.example"],
+          "acceptance_criteria": [
+            "ANTHROPIC_API_KEY placeholder present",
+            "Comments explain each variable",
+            "No real secrets in file"
+          ]
+        },
+        {
+          "id": "2.4",
+          "name": "Create credentials.example.json template",
+          "priority": "high",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.5"],
+          "files_to_modify": ["secrets.example/credentials.example.json"],
+          "acceptance_criteria": [
+            "Shows OAuth client structure",
+            "All placeholder values clearly marked",
+            "Instructions in comments"
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_number": 3,
+      "phase_name": "Logging System Implementation",
+      "phase_description": "Implement ring buffer logging system with configurable limits",
+      "estimated_hours": 1.5,
+      "tasks": [
+        {
+          "id": "3.1",
+          "name": "Configure log_config.json",
+          "priority": "high",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.6"],
+          "files_to_modify": ["logs/config/log_config.json"],
+          "acceptance_criteria": [
+            "max_lines_per_file = 1000",
+            "max_log_files = 5",
+            "Log format includes timestamp and level",
+            "JSON is valid and parseable"
+          ]
+        },
+        {
+          "id": "3.2",
+          "name": "Implement RingBufferHandler class",
+          "priority": "high",
+          "estimated_hours": 0.75,
+          "dependencies": ["3.1", "1.3"],
+          "files_to_modify": ["src/utils/logger.py"],
+          "acceptance_criteria": [
+            "Rotates files when max_lines reached",
+            "Deletes oldest when max_files exceeded",
+            "Thread-safe implementation",
+            "get_status() returns file count, lines, KB"
+          ],
+          "functions_to_implement": [
+            "RingBufferHandler.__init__()",
+            "RingBufferHandler.emit()",
+            "RingBufferHandler._rotate_file()",
+            "RingBufferHandler._cleanup_old_files()",
+            "RingBufferHandler.get_status()"
+          ]
+        },
+        {
+          "id": "3.3",
+          "name": "Implement setup_logger function",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["3.2"],
+          "files_to_modify": ["src/utils/logger.py"],
+          "acceptance_criteria": [
+            "Creates logger with ring buffer handler",
+            "Loads config from log_config.json",
+            "Falls back to defaults if config missing",
+            "File under 130 lines total"
+          ],
+          "functions_to_implement": [
+            "setup_logger(name: str) -> logging.Logger",
+            "print_log_status(logger: logging.Logger) -> None"
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_number": 4,
+      "phase_name": "Google OAuth & Authentication",
+      "phase_description": "Implement OAuth 2.0 authentication flow for Gmail and Calendar APIs",
+      "estimated_hours": 2,
+      "tasks": [
+        {
+          "id": "4.1",
+          "name": "Document Google Cloud setup in README",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["1.1"],
+          "files_to_modify": ["README.md"],
+          "acceptance_criteria": [
+            "Step-by-step Google Cloud Console instructions",
+            "Screenshots placeholders noted",
+            "API enablement steps clear",
+            "OAuth consent screen setup explained",
+            "Beginner-friendly language"
+          ],
+          "sections_to_write": [
+            "Creating a Google Cloud Project",
+            "Enabling Gmail API",
+            "Enabling Calendar API",
+            "Creating OAuth 2.0 Credentials",
+            "Downloading credentials.json"
+          ]
+        },
+        {
+          "id": "4.2",
+          "name": "Implement OAuth authentication module",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["2.2", "1.2"],
+          "files_to_create": ["src/auth.py"],
+          "acceptance_criteria": [
+            "get_google_credentials() handles first-run auth",
+            "Token refresh works automatically",
+            "Scopes include gmail.modify, gmail.compose, calendar.events",
+            "Credentials stored in secrets/token.json",
+            "File under 80 lines"
+          ],
+          "functions_to_implement": [
+            "get_google_credentials() -> Credentials",
+            "get_gmail_service() -> Resource",
+            "get_calendar_service() -> Resource"
+          ],
+          "oauth_scopes": [
+            "https://www.googleapis.com/auth/gmail.readonly",
+            "https://www.googleapis.com/auth/gmail.modify",
+            "https://www.googleapis.com/auth/gmail.compose",
+            "https://www.googleapis.com/auth/calendar.events"
+          ]
+        },
+        {
+          "id": "4.3",
+          "name": "Test OAuth flow manually",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["4.2"],
+          "acceptance_criteria": [
+            "Browser opens for authorization",
+            "token.json created after approval",
+            "Subsequent runs don't require browser",
+            "Token refresh works"
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_number": 5,
+      "phase_name": "Gmail Client Implementation",
+      "phase_description": "Implement Gmail API client for fetching emails, creating drafts, and managing state",
+      "estimated_hours": 3,
+      "tasks": [
+        {
+          "id": "5.1",
+          "name": "Implement fetch_unread_emails function",
+          "priority": "critical",
+          "estimated_hours": 0.75,
+          "dependencies": ["4.2"],
+          "files_to_modify": ["src/gmail_client.py"],
+          "acceptance_criteria": [
+            "Returns list of unread email objects",
+            "Respects max_emails_per_cycle limit",
+            "Handles empty inbox gracefully",
+            "Includes message ID, subject, body"
+          ],
+          "functions_to_implement": [
+            "fetch_unread_emails(service, max_count: int) -> List[Email]"
+          ]
+        },
+        {
+          "id": "5.2",
+          "name": "Implement get_email_content function",
+          "priority": "critical",
+          "estimated_hours": 0.75,
+          "dependencies": ["5.1"],
+          "files_to_modify": ["src/gmail_client.py"],
+          "acceptance_criteria": [
+            "Extracts subject line",
+            "Extracts plain text body",
+            "Handles HTML-only emails",
+            "Extracts sender email address",
+            "Handles multipart messages"
+          ],
+          "functions_to_implement": [
+            "get_email_content(service, message_id: str) -> EmailContent"
+          ]
+        },
+        {
+          "id": "5.3",
+          "name": "Implement mark_as_read function",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["5.1"],
+          "files_to_modify": ["src/gmail_client.py"],
+          "acceptance_criteria": [
+            "Removes UNREAD label from email",
+            "Returns success/failure status",
+            "Handles already-read emails gracefully",
+            "Logs the action"
+          ],
+          "functions_to_implement": [
+            "mark_as_read(service, message_id: str) -> bool"
+          ]
+        },
+        {
+          "id": "5.4",
+          "name": "Implement create_draft function",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["5.2"],
+          "files_to_modify": ["src/gmail_client.py"],
+          "acceptance_criteria": [
+            "Creates draft in Gmail Drafts folder",
+            "Sets correct reply-to headers",
+            "Includes original email reference",
+            "Returns draft ID on success",
+            "File under 120 lines total"
+          ],
+          "functions_to_implement": [
+            "create_draft(service, to: str, subject: str, body: str, thread_id: str) -> str"
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_number": 6,
+      "phase_name": "Claude AI Client Implementation",
+      "phase_description": "Implement Claude API client for meeting extraction and draft generation",
+      "estimated_hours": 2.5,
+      "tasks": [
+        {
+          "id": "6.1",
+          "name": "Implement Claude API connection",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["2.2", "1.2"],
+          "files_to_modify": ["src/claude_client.py"],
+          "acceptance_criteria": [
+            "Loads API key from secrets/.env",
+            "Creates Anthropic client",
+            "Handles missing API key gracefully",
+            "Connection test function works"
+          ],
+          "functions_to_implement": [
+            "get_claude_client() -> anthropic.Anthropic",
+            "test_connection() -> bool"
+          ]
+        },
+        {
+          "id": "6.2",
+          "name": "Implement meeting analysis prompt",
+          "priority": "critical",
+          "estimated_hours": 0.75,
+          "dependencies": ["6.1"],
+          "files_to_modify": ["src/claude_client.py"],
+          "acceptance_criteria": [
+            "Prompt clearly instructs JSON output",
+            "Includes all required fields",
+            "Handles edge cases in instructions",
+            "Returns confidence score"
+          ],
+          "prompt_requirements": [
+            "Detect if email is meeting request",
+            "Extract: title, date, time, duration, attendees",
+            "Extract: location, notes (optional)",
+            "Return confidence score 0-1",
+            "Return structured JSON"
+          ]
+        },
+        {
+          "id": "6.3",
+          "name": "Implement analyze_email function",
+          "priority": "critical",
+          "estimated_hours": 0.75,
+          "dependencies": ["6.2"],
+          "files_to_modify": ["src/claude_client.py"],
+          "acceptance_criteria": [
+            "Sends email content to Claude",
+            "Parses JSON response",
+            "Handles malformed responses",
+            "Respects confidence threshold",
+            "File under 90 lines total"
+          ],
+          "functions_to_implement": [
+            "analyze_email(client, email_content: str) -> MeetingAnalysis"
+          ]
+        },
+        {
+          "id": "6.4",
+          "name": "Implement generate_reply_draft function",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["6.1"],
+          "files_to_modify": ["src/claude_client.py"],
+          "acceptance_criteria": [
+            "Generates professional reply text",
+            "Confirms meeting details",
+            "Tone is friendly and professional",
+            "Includes all relevant meeting info"
+          ],
+          "functions_to_implement": [
+            "generate_reply_draft(client, meeting_details: dict, sender_name: str) -> str"
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_number": 7,
+      "phase_name": "Calendar Client Implementation",
+      "phase_description": "Implement Google Calendar API client for event creation",
+      "estimated_hours": 2,
+      "tasks": [
+        {
+          "id": "7.1",
+          "name": "Implement check_duplicate_event function",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["4.2", "1.2"],
+          "files_to_modify": ["src/calendar_client.py"],
+          "acceptance_criteria": [
+            "Searches by title and time range",
+            "Returns True if duplicate found",
+            "Handles empty calendars",
+            "Efficient query (not fetching all events)"
+          ],
+          "functions_to_implement": [
+            "check_duplicate_event(service, title: str, start_time: datetime) -> bool"
+          ]
+        },
+        {
+          "id": "7.2",
+          "name": "Implement create_calendar_event function",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["7.1"],
+          "files_to_modify": ["src/calendar_client.py"],
+          "acceptance_criteria": [
+            "Creates event with all meeting details",
+            "Sets correct timezone",
+            "Adds attendees if provided",
+            "Sets location if provided",
+            "Returns event ID on success",
+            "Skips if duplicate exists"
+          ],
+          "functions_to_implement": [
+            "create_calendar_event(service, meeting: MeetingDetails) -> Optional[str]"
+          ]
+        },
+        {
+          "id": "7.3",
+          "name": "Implement datetime parsing utilities",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["1.3"],
+          "files_to_modify": ["src/utils/validators.py"],
+          "acceptance_criteria": [
+            "Parses various date formats",
+            "Handles relative dates (tomorrow, next week)",
+            "Handles time zones correctly",
+            "Returns ISO format for API",
+            "File under 70 lines"
+          ],
+          "functions_to_implement": [
+            "parse_datetime(date_str: str, time_str: str) -> datetime",
+            "to_rfc3339(dt: datetime) -> str",
+            "get_end_time(start: datetime, duration_minutes: int) -> datetime"
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_number": 8,
+      "phase_name": "Email Processing Pipeline",
+      "phase_description": "Implement the email processing and meeting extraction pipeline",
+      "estimated_hours": 2.5,
+      "tasks": [
+        {
+          "id": "8.1",
+          "name": "Implement EmailContent dataclass",
+          "priority": "high",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.2"],
+          "files_to_modify": ["src/email_processor.py"],
+          "acceptance_criteria": [
+            "Dataclass with all email fields",
+            "Includes message_id, subject, body, sender, thread_id",
+            "Type hints on all fields"
+          ]
+        },
+        {
+          "id": "8.2",
+          "name": "Implement MeetingDetails dataclass",
+          "priority": "high",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.2"],
+          "files_to_modify": ["src/meeting_extractor.py"],
+          "acceptance_criteria": [
+            "Dataclass with all meeting fields",
+            "Includes title, date, time, duration, attendees, location, notes",
+            "Includes confidence score",
+            "Type hints on all fields"
+          ]
+        },
+        {
+          "id": "8.3",
+          "name": "Implement process_single_email function",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["5.2", "6.3", "7.2", "5.4", "5.3"],
+          "files_to_modify": ["src/email_processor.py"],
+          "acceptance_criteria": [
+            "Orchestrates full pipeline for one email",
+            "Calls AI analysis",
+            "Creates calendar event if meeting",
+            "Creates draft reply",
+            "Marks email as read",
+            "Returns processing result",
+            "File under 100 lines"
+          ],
+          "functions_to_implement": [
+            "process_single_email(email: EmailContent, services: dict) -> ProcessingResult"
+          ]
+        },
+        {
+          "id": "8.4",
+          "name": "Implement draft_generator module",
+          "priority": "high",
+          "estimated_hours": 1,
+          "dependencies": ["6.4", "8.2"],
+          "files_to_modify": ["src/draft_generator.py"],
+          "acceptance_criteria": [
+            "Formats meeting confirmation email",
+            "Professional tone",
+            "Includes meeting summary",
+            "File under 80 lines"
+          ],
+          "functions_to_implement": [
+            "format_confirmation_email(meeting: MeetingDetails, sender_name: str) -> str",
+            "get_greeting(sender_name: str) -> str"
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_number": 9,
+      "phase_name": "Main Agent Loop Implementation",
+      "phase_description": "Implement the main agent loop with polling, error handling, and graceful shutdown",
+      "estimated_hours": 3,
+      "tasks": [
+        {
+          "id": "9.1",
+          "name": "Implement main.py entry point",
+          "priority": "critical",
+          "estimated_hours": 0.75,
+          "dependencies": ["8.3", "3.3", "2.2"],
+          "files_to_modify": ["main.py"],
+          "acceptance_criteria": [
+            "Loads configuration",
+            "Sets up logging",
+            "Initializes all services",
+            "Starts agent loop",
+            "Handles keyboard interrupt",
+            "File under 80 lines"
+          ]
+        },
+        {
+          "id": "9.2",
+          "name": "Implement agent polling loop",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["9.1", "5.1"],
+          "files_to_modify": ["main.py"],
+          "acceptance_criteria": [
+            "Polls at configurable interval",
+            "Fetches unread emails",
+            "Processes each email",
+            "Continues on single email failure",
+            "Logs each cycle"
+          ],
+          "functions_to_implement": [
+            "run_agent_loop(services: dict, config: dict) -> None",
+            "process_email_batch(emails: List, services: dict) -> int"
+          ]
+        },
+        {
+          "id": "9.3",
+          "name": "Implement error handling and retries",
+          "priority": "high",
+          "estimated_hours": 0.75,
+          "dependencies": ["9.2"],
+          "files_to_modify": ["src/utils/validators.py"],
+          "acceptance_criteria": [
+            "Exponential backoff implementation",
+            "Max retries from config",
+            "Different handling per error type",
+            "Errors logged, not raised"
+          ],
+          "functions_to_implement": [
+            "retry_with_backoff(func, max_retries: int) -> Any",
+            "is_retryable_error(error: Exception) -> bool"
+          ]
+        },
+        {
+          "id": "9.4",
+          "name": "Implement graceful shutdown",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["9.2"],
+          "files_to_modify": ["main.py"],
+          "acceptance_criteria": [
+            "Catches SIGINT (Ctrl+C)",
+            "Finishes current email processing",
+            "Logs shutdown message",
+            "Closes connections cleanly"
+          ]
+        }
+      ]
+    },
+
+    {
+      "phase_number": 10,
+      "phase_name": "Documentation, Testing & Examples",
+      "phase_description": "Complete README, create examples, and perform end-to-end testing",
+      "estimated_hours": 4,
+      "tasks": [
+        {
+          "id": "10.1",
+          "name": "Write comprehensive README.md",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "dependencies": ["9.4"],
+          "files_to_modify": ["README.md"],
+          "acceptance_criteria": [
+            "All 12 sections from PRD specification",
+            "Beginner-friendly installation guide",
+            "Architecture diagrams included",
+            "Future Extensions section prominent",
+            "Learning section complete"
+          ],
+          "sections_required": [
+            "Project Introduction",
+            "System Architecture Overview",
+            "Technologies Used",
+            "Installation Guide (Beginner-Friendly)",
+            "How to Run",
+            "How the Agent Works",
+            "Learning Section",
+            "Experiments & Examples",
+            "Results & Conclusions",
+            "Future Extensions — Innovation Roadmap",
+            "Acknowledgments",
+            "License"
+          ]
+        },
+        {
+          "id": "10.2",
+          "name": "Create Example 1: Formal meeting request",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["9.4"],
+          "files_to_create": [
+            "results/examples/example_1/email_screenshot.png",
+            "results/examples/example_1/draft_screenshot.png",
+            "results/examples/example_1/calendar_screenshot.png",
+            "results/examples/example_1/console_log.txt",
+            "results/examples/example_1/description.md"
+          ],
+          "acceptance_criteria": [
+            "Screenshots show full workflow",
+            "Description explains what happened",
+            "Example is realistic and professional"
+          ]
+        },
+        {
+          "id": "10.3",
+          "name": "Create Example 2: Casual meeting request",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["9.4"],
+          "files_to_create": [
+            "results/examples/example_2/email_screenshot.png",
+            "results/examples/example_2/draft_screenshot.png",
+            "results/examples/example_2/calendar_screenshot.png",
+            "results/examples/example_2/console_log.txt",
+            "results/examples/example_2/description.md"
+          ],
+          "acceptance_criteria": [
+            "Shows AI handling informal language",
+            "Time extraction from casual phrasing",
+            "Draft maintains appropriate tone"
+          ]
+        },
+        {
+          "id": "10.4",
+          "name": "Create Example 3: Non-meeting email",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["9.4"],
+          "files_to_create": [
+            "results/examples/example_3/email_screenshot.png",
+            "results/examples/example_3/console_log.txt",
+            "results/examples/example_3/description.md"
+          ],
+          "acceptance_criteria": [
+            "Shows AI correctly identifies non-meeting",
+            "No calendar event created",
+            "No draft created",
+            "Email still marked as read"
+          ]
+        },
+        {
+          "id": "10.5",
+          "name": "Write requirements.txt with exact versions",
+          "priority": "critical",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.7"],
+          "files_to_modify": ["requirements.txt"],
+          "acceptance_criteria": [
+            "All dependencies listed",
+            "Exact version numbers (==)",
+            "Tested to install cleanly",
+            "Comments explain each package"
+          ]
+        },
+        {
+          "id": "10.6",
+          "name": "Finalize .gitignore",
+          "priority": "critical",
+          "estimated_hours": 0.25,
+          "dependencies": ["1.1"],
+          "files_to_modify": [".gitignore"],
+          "acceptance_criteria": [
+            "secrets/ folder ignored",
+            "*.json in secrets ignored",
+            ".env files ignored",
+            "__pycache__ ignored",
+            ".venv ignored",
+            "logs/*.log ignored"
+          ]
+        },
+        {
+          "id": "10.7",
+          "name": "End-to-end testing",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["10.2", "10.3", "10.4"],
+          "acceptance_criteria": [
+            "Agent starts without errors",
+            "Detects unread emails",
+            "Creates calendar events",
+            "Creates draft replies",
+            "Marks emails as read",
+            "Runs continuously",
+            "Handles errors gracefully"
+          ],
+          "test_scenarios": [
+            "Fresh start with credentials",
+            "Run with no unread emails",
+            "Run with meeting email",
+            "Run with non-meeting email",
+            "Run with malformed email",
+            "Network error simulation",
+            "Graceful shutdown test"
+          ]
+        },
+        {
+          "id": "10.8",
+          "name": "Prepare GitHub upload instructions",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["10.6"],
+          "files_to_modify": ["README.md"],
+          "acceptance_criteria": [
+            "Git init instructions",
+            "Git add/commit commands",
+            "Remote setup instructions",
+            "Push commands",
+            "Verification steps"
+          ]
+        }
+      ]
+    }
+  ],
+
+  "file_structure": {
+    "root": [
+      "README.md",
+      "main.py",
+      "requirements.txt",
+      ".gitignore"
+    ],
+    "venv": [
+      ".gitkeep"
+    ],
+    "src": [
+      "__init__.py",
+      "auth.py",
+      "gmail_client.py",
+      "calendar_client.py",
+      "claude_client.py",
+      "email_processor.py",
+      "meeting_extractor.py",
+      "draft_generator.py"
+    ],
+    "src/utils": [
+      "__init__.py",
+      "config.py",
+      "logger.py",
+      "validators.py"
+    ],
+    "config": [
+      "parameters.json"
+    ],
+    "secrets": [
+      ".gitkeep",
+      "credentials.json (user creates)",
+      "token.json (auto-generated)",
+      ".env (user creates)"
+    ],
+    "secrets.example": [
+      "credentials.example.json",
+      ".env.example"
+    ],
+    "docs": [
+      "PRD.md",
+      "tasks.json"
+    ],
+    "results/examples": [
+      "example_1/",
+      "example_2/",
+      "example_3/"
+    ],
+    "results/screenshots": [
+      ".gitkeep"
+    ],
+    "logs": [
+      ".gitkeep",
+      "config/log_config.json"
+    ]
+  },
+
+  "dependencies_graph": {
+    "description": "Task dependency visualization",
+    "critical_path": [
+      "1.1 → 1.2 → 1.3 → 2.2 → 4.2 → 5.1 → 5.2 → 6.3 → 7.2 → 8.3 → 9.2 → 9.4 → 10.7"
+    ],
+    "parallel_tracks": {
+      "track_1_gmail": ["5.1", "5.2", "5.3", "5.4"],
+      "track_2_claude": ["6.1", "6.2", "6.3", "6.4"],
+      "track_3_calendar": ["7.1", "7.2", "7.3"],
+      "track_4_logging": ["3.1", "3.2", "3.3"]
+    }
+  },
+
+  "quality_checklist": {
+    "code_quality": [
+      "All files under 150 lines",
+      "Type hints on all functions",
+      "Docstrings on all functions",
+      "No hardcoded secrets",
+      "Error handling implemented"
+    ],
+    "security": [
+      "secrets/ in .gitignore",
+      "No credentials in code",
+      "OAuth scopes minimized",
+      "Input validation present"
+    ],
+    "documentation": [
+      "README follows PRD spec",
+      "All 12 sections present",
+      "Future Extensions prominent",
+      "Examples with screenshots",
+      "Installation tested"
+    ]
+  },
+
+  "success_metrics": {
+    "functional": {
+      "email_detection_rate": "100%",
+      "meeting_recognition_accuracy": "≥90%",
+      "calendar_creation_success": "100% of detected meetings",
+      "draft_creation_success": "100% of detected meetings",
+      "no_duplicate_processing": "100%"
+    },
+    "performance": {
+      "email_processing_time": "<10 seconds per email",
+      "memory_usage": "<200 MB",
+      "startup_time": "<10 seconds"
+    }
+  }
+}

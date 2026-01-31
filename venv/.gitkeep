@@ -1,0 +1,29 @@
+# This folder indicates a virtual environment should be created here
+#
+# Setup Instructions:
+# ==================
+#
+# Step 1: Install UV (if not already installed)
+#
+#   Linux/Mac/WSL:
+#     curl -LsSf https://astral.sh/uv/install.sh | sh
+#
+#   Windows PowerShell:
+#     powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+#
+# Step 2: Create virtual environment
+#     uv venv
+#
+# Step 3: Activate virtual environment
+#
+#   WSL/Linux/Mac:
+#     source .venv/bin/activate
+#
+#   Windows PowerShell:
+#     .venv\Scripts\activate
+#
+# Step 4: Install dependencies
+#     uv pip install -r requirements.txt
+#
+# Step 5: Deactivate when done
+#     deactivate

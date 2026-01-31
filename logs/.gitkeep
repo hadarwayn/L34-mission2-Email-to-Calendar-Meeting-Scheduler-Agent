@@ -1,0 +1,10 @@
+# Log files directory
+#
+# This folder stores application logs using a ring buffer system:
+# - Maximum lines per file: 1000 (configurable)
+# - Maximum log files: 5 (configurable)
+# - Oldest logs are automatically deleted when limit is reached
+#
+# Log configuration is in: logs/config/log_config.json
+#
+# Note: Actual .log files are gitignored, only this placeholder is committed.

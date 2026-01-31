@@ -1,0 +1,10 @@
+# Example 2: Casual Meeting Request
+#
+# This example demonstrates the agent processing a casual, informal meeting request.
+#
+# Expected files:
+# - email_screenshot.png: Screenshot of the original email
+# - draft_screenshot.png: Screenshot of the generated draft reply
+# - calendar_screenshot.png: Screenshot of the created calendar event
+# - console_log.txt: Console output during processing
+# - description.md: Detailed description of the example

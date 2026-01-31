@@ -1,0 +1,82 @@
+{
+  "_comment": "Email-to-Calendar Meeting Scheduler Agent - Configuration",
+  "_version": "2.0",
+  "_instructions": "Modify these values to customize the agent behavior. All settings have validation limits.",
+
+  "polling": {
+    "interval_seconds": 30,
+    "_comment": "How often to check for new emails. Min: 10, Max: 600 (10 minutes)",
+    "_min": 10,
+    "_max": 600
+  },
+
+  "email_filter": {
+    "max_age_days": 1,
+    "_comment": "Only process emails from the last N days. Min: 0.25 (6 hours), Max: 365 (1 year)",
+    "_min": 0.25,
+    "_max": 365,
+
+    "max_emails_per_cycle": 10,
+    "_comment": "Maximum emails to process per polling cycle. Min: 1, Max: 50",
+    "_min": 1,
+    "_max": 50,
+
+    "labels": ["INBOX"],
+    "_comment": "Gmail labels to check. Default: INBOX only"
+  },
+
+  "ai": {
+    "confidence_threshold": 0.70,
+    "_comment": "Minimum AI confidence (0-1) to accept as meeting request. Min: 0.5, Max: 0.99",
+    "_min": 0.5,
+    "_max": 0.99,
+
+    "model": "claude-3-haiku-20240307",
+    "_comment": "Claude model to use. Options: claude-3-haiku-20240307, claude-3-5-sonnet-20241022"
+  },
+
+  "calendar": {
+    "timezone": "UTC",
+    "_comment": "Default timezone for calendar events. Examples: UTC, America/New_York, Europe/London, Asia/Jerusalem",
+
+    "calendar_id": "primary",
+    "_comment": "Which Google Calendar to use. Default: primary",
+
+    "default_duration_minutes": 60,
+    "_comment": "Default meeting duration if not specified in email. Min: 15, Max: 480 (8 hours)",
+    "_min": 15,
+    "_max": 480
+  },
+
+  "email_reply": {
+    "draft_auto_send": false,
+    "_comment": "MUST be false - drafts require human review before sending. DO NOT CHANGE.",
+
+    "include_calendar_link": true,
+    "_comment": "Include a link to the created calendar event in the draft reply"
+  },
+
+  "reliability": {
+    "max_retries": 3,
+    "_comment": "Number of retry attempts for failed API calls. Min: 1, Max: 10",
+    "_min": 1,
+    "_max": 10,
+
+    "retry_delay_seconds": 2,
+    "_comment": "Initial delay between retries (doubles each retry). Min: 1, Max: 30",
+    "_min": 1,
+    "_max": 30
+  },
+
+  "logging": {
+    "level": "INFO",
+    "_comment": "Logging verbosity. Options: DEBUG, INFO, WARNING, ERROR",
+    "_options": ["DEBUG", "INFO", "WARNING", "ERROR"],
+
+    "max_lines_per_file": 1000,
+    "_comment": "Maximum lines per log file before rotation",
+
+    "max_log_files": 5,
+    "_comment": "Maximum number of log files to keep"
+  }
+}

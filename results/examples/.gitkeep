@@ -1,0 +1,20 @@
+# Example Results Directory
+#
+# This folder will contain example outputs from test runs:
+#
+# example_1/ - Formal meeting request example
+#   - email_screenshot.png
+#   - draft_screenshot.png
+#   - calendar_screenshot.png
+#   - console_log.txt
+#   - description.md
+#
+# example_2/ - Casual meeting request example
+#   - (same structure)
+#
+# example_3/ - Non-meeting email example
+#   - email_screenshot.png
+#   - console_log.txt
+#   - description.md
+#
+# These examples demonstrate the agent's capabilities.
