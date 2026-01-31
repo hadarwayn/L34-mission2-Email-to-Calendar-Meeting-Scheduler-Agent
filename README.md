@@ -659,7 +659,7 @@ After the agent ran, both emails were processed successfully:
 
 ### Calendar Event Creation
 
-![Calendar Event Added](Screens-examples/07-calendar-event-added.png)
+![Calendar Event Added](Screens-examples/07-calendar-event-added.png?v=2)
 
 *Gemini sidebar confirms: "OK, adding **Discuss Project Meeting** event to your calendar for Sunday, February 1, 2026, at 2:00 PM."*
 
